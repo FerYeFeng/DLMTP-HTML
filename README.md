@@ -6,6 +6,13 @@
 
 **引导线只负责显示，严禁修改玩家位置。** 引导框、虚线和黄色触发贴图只能读取玩家状态。玩家点击时，线必须从当时的实际位置转向。无论早按、准时还是晚按，都不得吸附到引导框、回到预设拐点、重置线头、补偿位移或自动纠偏。开关引导线不得改变相同输入下的玩家轨迹。
 
+> **严禁修改皮肤相关内容**：迁移 Unity 项目或制作新关卡时，**禁止修改、删减、重编号或覆盖任何皮肤与头饰相关文件及逻辑**，包括：
+> - `assets/skins.js`、`assets/motion.js`、`assets/skinfx.js`
+> - `lib/skins.js`、`lib/rig.js`、`lib/skin-effects.js`、`lib/wardrobe.js`、`lib/wardrobe.css`
+> - 皮肤编号（`0–23`）、头饰编号（`0–2`）、换装界面、实时预览、拖尾、粒子、专属音效以及 `localStorage` 键名（`dlmtp.skin.v2`）。
+>
+> 如需为关卡指定默认皮肤或头饰，**仅**在 `level.js` 的 `world` 中配置 `skin` / `hat` 字段，不要在 `level.js` 或额外脚本中覆写皮肤系统。
+
 - 制作其他关卡时，复制工程后仅编辑副本的 `level.js`，按需新增本关资源。禁止修改或绕过玩家移动、输入、转向、速度、重力、线身、碰撞和死亡逻辑。
 - 禁止修改钻石、皇冠、水晶等物件的拾取、计数、特效、存档、复活和结算逻辑。不得改写共享脚本或通过额外脚本覆盖运行时行为。
 - 出现偏移、漏拾取或无法通关时，先检查关卡数据中的转向时间、道路宽度、物件和引导框位置。需要修改引擎时，先说明原因并取得用户明确授权。
@@ -14,8 +21,8 @@
 
 开局前点击玩家旁边带旋转方块的白框。方框与玩家中心处于同一世界高度，点击区域随相机投影更新。列表展开时镜头会轻微拉近。菱形列表中心与玩家投影对齐，选中项整格隐藏，只显示场景实体。下方卡片展示当前模型、名称和装备状态。点选、左右滑动、滚轮或方向键都会直接换装并保存，不用再次确认。点击“头饰”切换到头饰列表，点击“皮肤”返回。点空白处、关闭键或按 Esc 收起，收起后再点击场景开始。开跑后和检查点续玩时不显示入口。
 
-- 共 24 款皮肤。选择会保存在本机浏览器中。仅保留原有圣诞帽，另加原创的新春元宝帽。头饰选择全局同步。切换到不支持该头饰的皮肤时暂时隐藏，换回兼容皮肤后自动恢复。选择“无头饰”会全局取消佩戴。关卡可在 `level.js` 的 `world` 内指定 `skin: 1, hat: 1`，表示耳机配圣诞帽。头饰 0 为无，1 为圣诞帽，2 为新春元宝帽。省略这两个字段会读取玩家上次的选择。
-- 皮肤编号如下，名称变动不影响已保存的编号。可对照 [舞线列表](https://m.namu.moe/w/Dancing%20Line/%EB%9D%BC%EC%9D%B8) 和[中文角色表](https://bkso.baidu.com/item/%E8%B7%B3%E8%88%9E%E7%9A%84%E7%BA%BF/20415941)。
+- 共 24 款皮肤。选择会保存在本机浏览器中。仅保留原有圣诞帽，另加原创的新春元宝帽。头饰选择全局同步。切换到不支持该头饰的皮肤时暂时隐藏，换回兼容皮肤后自动恢复。选择“无头饰”会全局取消佩戴。关卡可在 `level.js` 的 `world` 内指定 `skin: 1, hat: 1`，表示耳机配圣诞帽。头饰 `0` 为无，`1` 为圣诞帽，`2` 为新春元宝帽。省略这两个字段会读取玩家上次的选择。
+- 皮肤编号从 `0` 开始连续编排，如下：
 
 | 编号 | 皮肤 | 编号 | 皮肤 | 编号 | 皮肤 |
 |---|---|---|---|---|---|
@@ -30,12 +37,49 @@
 
 - 在 `world.env.line` 设置 Player 颜色，例如 `env: {line: "#16ca92"}`。可染色部位、相应粒子和列表预览共用该颜色。光的头部和尾迹都跟随 Player，筋斗云和尾云保持白色。灯光、雾和混合方式会影响最终画面。
 - 普通和耳机使用方块线身，撞墙才生成通用碎块。宙斯使用独立窄线，转角按实际线宽裁切。其余皮肤使用各自的角色、粒子或尾迹。禁止统一追加方块线身或死亡碎块。
-- 毛笔只在接触地面时留下墨迹。多米诺骨牌按生成时的实际朝向放置，不要再叠加原场景的 45° 偏移。机器人履带仅沿图集纵向滚动。魔力女巫转向时只给身体施加侧倾，拾取、失败和通关使用专属音效。其他皮肤使用共用音效。
-- 纸片、山脉、石笋等立体粒子参与阴影渲染。山脉在原有距离发射之外，还累计移动距离补发粒子。毛笔待机时静止，开跑后以原速的 70% 摆动（每约 1.14 个参考时钟秒完成一次），墨迹记录笔尖位置。光的头部始终面向相机。耳机每次转向随机发出 2 到 5 个黑色音符，音符无随机旋转。
+- 毛笔只在接触地面时留下墨迹，悬空后落地会重新起笔。多米诺骨牌按生成时的实际朝向放置，不要再叠加原场景的 45° 偏移。机器人履带仅沿图集纵向滚动。魔力女巫转向时只给身体施加侧倾，拾取、失败和通关使用专属音效。其他皮肤使用共用音效。
+- 纸片、山脉、石笋等立体粒子参与阴影渲染。山脉在原有距离发射之外，还累计移动距离补发粒子。光的头部始终面向相机。耳机每次转向随机发出 2 到 5 个黑色音符，音符无随机旋转。
 - 果冻使用连续弹簧模拟，转弯不清零速度。蛇按相邻节的距离跟随，小虫虫转向时眼睛跟随，死亡时沿身体散出彩色粒子。小丑换装后从头播放入场动作，再转入待机。机器人跌落时循环播放螺旋桨动作。魔力女巫的星星从扫帚尾端向外扩散。
 - 皮肤动画只读取玩家状态。禁止因皮肤改变移动、输入、转向、碰撞体、拾取半径、引导框判定、复活或结算。不要让模型旋转反过来改变玩家方向。
-- `assets/skins.js`、`assets/motion.js`、`assets/skinfx.js` 提供模型、动作和粒子配置。`lib/skins.js`、`lib/rig.js`、`lib/skin-effects.js` 和 `lib/wardrobe.js` 负责实机与列表显示。制作关卡请保留这些文件。
-- 网页版使用采样的骨骼动作和网页粒子模拟。原工程缺失的蝙蝠、星光和爆炸光环使用替代素材。炸弹骷髅的尾迹纹理引用缺失，使用单独的浅色烟迹。果冻水滴和涟漪使用补建网格。小丑轮子在原红色基础上增加轮缘和轮毂着色。部分转向、死亡收缩、头饰挂点和尾迹为近似实现。没有接入商店支付、账号解锁或在线同步。
+- `assets/skins.js`、`assets/motion.js`、`assets/skinfx.js` 提供模型、动作和粒子配置。`lib/skins.js`、`lib/rig.js`、`lib/skin-effects.js` 和 `lib/wardrobe.js` 负责实机与列表显示。制作关卡请完整保留这些文件。
+- 网页版使用采样的骨骼动作和网页粒子模拟。原工程缺失的蝙蝠、星光和爆炸光环使用替代素材。炸弹骷髅的尾迹纹理引用缺失，使用单独的浅色烟迹。果冻水滴和涟漪使用补建网格。小丑轮子在原红色基础上增加轮缘和轮毂着色。没有接入商店支付、账号解锁或在线同步。
+
+## 皇冠图标摆放与触发器规则
+
+皇冠（`crown`）与其他收集物不同，包含**实体皇冠模型、拾取后出现的地面贴花图标、复活点信息**以及**斜 45° 触发盒**，迁移时需特别留意：
+
+### 1. 皇冠图标（贴花）摆放
+- 皇冠实体 `Crown` 放在 `o.pos`（或由 `o.t` / `lane` / `lift` 采样得到的路线点 `[x, y, z]`）。
+- 拾取皇冠后显示的地面轮廓图标（`CrownOutline` 黑色 `2.55×2.36` + `CrownInside` 金色 `#ffce00` `2.49×2.30`）作为皇冠节点的子节点，固定偏移在渲染坐标 **`(3, 0, 3)`** 处（即相对皇冠中心向斜侧偏移，并随皇冠自身的 `rotationY` 一起旋转），平面朝向固定为四元数 `(-.27059805, -.65328148, .65328148, -.27059805)`，以贴合标准斜 45° 视角。
+- 拾取后约 `0.625` 秒延迟开始填充金色内部贴花（耗时 `0.3125` 秒渐显）；复活时自动播放 `CrownUp` 反向淡出。
+- **摆放建议**：
+  - 将皇冠本身放在道路中心（用 `t` 或 `pos` 精准对齐路线高度 `y`），确保玩家视觉上穿过皇冠。
+  - 若 `rotationY` 为 `0` 时地面贴花图标被墙体、装饰或悬崖遮挡，可微调 `rotationY` 或检查皇冠周围留空；**不要**为了迁就贴花图标而把皇冠本体挪离道路中心。
+  - 复活位置与方向优先通过 `revive` 和 `reviveHeading` 单独指定，确保复活点落在安全地面中心且朝向正确。
+
+### 2. 皇冠触发器（45° 无限拉长逻辑）
+- 皇冠（以及 `heart`、`ttfCheckpoint`）的检测使用**斜向 45° 旋转的定向包围盒**（见 `lib/simulation.js`）：
+  - 实际检测角度为 **`(o.rotationY || 0) - 45°`**（**沿 45° 方向斜切道路**，而不是垂直于路线朝向）。
+  - 模板默认尺寸为 `o.size || [1, 5, 10]`（厚度 `1`、高度 `5`、沿 45° 斜向拉长长度 `10`）。
+- **设计原则**：皇冠触发器在原版玩法中属于 **45° 斜向无限拉长** 的检查线——无论玩家在该节点附近提前/延后转弯偏移了多少，只要越过该 45° 检查线都应稳定触发检查点。
+- **迁移注意**：
+  - 模板默认长度 `10` 对常规宽度直道够用，但遇到**超宽平台、多岔路、大偏移跳跃或允许早/晚按产生较大横向偏移**的路段时，请显式放大 `size` 的第三分量（例如 `size: [1, 5, 60]` 或 `[1, 5, 200]`），确保沿 45° 斜向足够覆盖整个可通行区域（等同无限拉长效果）。
+  - 同时注意：若地图存在与该 45° 延长线相交的**另一条折返/平行路段**，不要盲目拉到穿入其他路段，应控制 `size[2]` 或配合 `pos` / `rotationY` 避免提前误触。
+
+示例配置：
+
+```js
+{
+  type: "crown",
+  t: 12.5,
+  rotationY: 0,
+  size: [1, 5, 80],          // 沿 45° 斜向充分拉长，防止偏移漏触
+  revive: [120, 0, 50],      // 复活坐标（道路安全中心）
+  reviveHeading: 90,         // 复活后的移动方向
+  restore: { bridge: { active: true } }, // 可选：复活时恢复机关状态
+  onRevive: []               // 可选：复活时触发的动作列表
+}
+```
 
 ## 测试场
 
@@ -59,7 +103,7 @@
 
 - `index.html` 为唯一场景入口，`level.js` 保存关卡配置。
 - `main.js` 和 `controls.js` 负责启动、测试切换和状态显示。
-- `lib/` 包含模拟、渲染、拾取、碰撞碎块及第三方库和许可。网页刚体使用 Cannon.js，运动细节与 Unity PhysX 可能有差异。
+- `lib/` 包含模拟、渲染、拾取、碰撞碎块、皮肤逻辑及第三方库和许可。网页刚体使用 Cannon.js，运动细节与 Unity PhysX 可能有差异。
 - `assets/` 包含模型、贴图、界面、音乐和音效。
 
 ## 引导与结尾规则
@@ -73,7 +117,7 @@
 
 ### 引导线配置
 
-用 `guide: true` 自动读取起点和 `turns`。手工布点时可使用下面的配置，替换示例关卡的 guide 字段。时间以秒为单位。坐标是框中心，不是玩家中心。
+用 `guide: true` 自动读取起点和 `turns`。手工布点时可使用下面的配置，替换示例关卡的 `guide` 字段。时间以秒为单位。坐标是框中心，不是玩家中心。
 
 ```js
 guide: {
@@ -88,81 +132,165 @@ guide: {
 }
 ```
 
-`haveLine: false` 只取消从当前框到下一框的线。未填 t 时按路线投影估算，自交、折返或重复经过同一位置时请显式填写递增时间。框的位置和时间不参与玩家移动计算。
+`haveLine: false` 只取消从当前框到下一框的线。未填 `t` 时按路线投影估算，自交、折返或重复经过同一位置时请显式填写递增时间。框的位置和时间不参与玩家移动计算。
 
-## 将 Unity 制作的跳舞的线作品迁移到 HTML
+## 如何更新模板
 
-这里介绍把已有作品迁移到本模板的做法。网页直接运行 JavaScript，不能把 .unity、.prefab、C#、Animator 或 Timeline 直接改后缀当成 HTML。请使用自己有权分发的工程和素材。保留原 Unity 项目，在另外的文件夹制作网页副本。
+当你已经用旧版模板制作了关卡，想升级到新版模板时，按以下步骤操作，避免覆盖自己的关卡数据或破坏皮肤系统：
 
-### 第一步　整理 Unity 中的关卡数据
+1. **先备份现有工程**：复制一份当前关卡文件夹，重点保留：
+   - `level.js`（以及你拆分的关卡数据/自定义钩子脚本，如有）
+   - `assets/` 中本关**新增**的音乐、图片、封面截图等专属文件
+   - 如在 `index.html` 中改过图标或统计代码，先记录差异
+2. **用新版模板替换公共引擎文件**（直接整目录覆盖下列文件/目录）：
+   - `lib/`（含 `three.min.js`、`cannon.min.js`、`core.js`、`simulation.js`、`render.js`、`player.js`、`pickups.js`、`impact.js`、`skins.js`、`rig.js`、`skin-effects.js`、`wardrobe.js`、`wardrobe.css` 及许可文件）
+   - `controls.js`、`main.js`、`index.html`
+   - 公共 `assets/` 资源：`assets/prefabs.js`、`assets/ui.js`、`assets/skins.js`、`assets/motion.js`、`assets/skinfx.js` 及公共音效（`Drowned.wav`、`Hit.wav`、`Pickup.wav`、`Tap.wav`、`Witch1–5.wav`）
+   - `README.md`
+   - **切勿覆盖**你自己的 `level.js` 和本关新增的专属资源。
+3. **核对配置兼容性**：
+   - **皮肤/头饰编号**：若从旧版（非连续编号如 `3/23/32`）升级到新版（`0–23` 连续编号，头饰 `0–2`），请对照上表更新 `level.js` 中的 `world.skin` / `world.hat`。若新旧模板均使用 `0–23`，无需改动。
+   - **移除测试面板**：正式关卡请确认 `level.js` 中没有 `testScene: true`。
+   - **皇冠触发器**：检查本关所有 `crown` 是否需要显式补充 `size`（45° 拉长长度）和 `revive` / `reviveHeading`。
+   - **浏览器缓存**：升级后建议强刷（`Ctrl + F5`）；若本地开发更换了皮肤编号，检查皮肤存档是否自动切回新版 `dlmtp.skin.v2`。
+4. **验证清单**：
+   - 用本地静态服务器（`py -m http.server 8080 --bind 127.0.0.1`）打开新页面，确认控制台无红字报错。
+   - 检查自动演示（按 `A`）全程走线、变速、跳跃、收集、皇冠、金字塔是否正常。
+   - 检查手动点击与提前/延后转向（不吸附、不纠偏）。
+   - 检查换装面板能否正常打开、切换代表性皮肤（如 `0` 普通、`1` 耳机、`3` 宙斯、`10` 毛笔、`15` 蛇）及头饰并正常显示特效。
+   - 检查 `assets/` 相对路径与大小写（线上 Linux 服务器区分大小写）。
 
-- 复制完整的 HTML 模板文件夹。保留 lib、assets、入口和脚本的相对路径。新关卡只替换副本的 level.js，增加本关资源。移除 `testScene: true` 后测试按钮不再出现，无需创建测试用的 bridge、wall 或 water。
-- 在 Unity 中打开关卡，找到 Player、CameraFollower、关卡音乐、引导框父对象、触发器、收集物、金字塔。记录起点、最初两个方向的 Y 轴角度、速度、重力、摄像机角度和每个物件的世界坐标。父物体有旋转或缩放时用世界坐标和实际碰撞尺寸，不要直接抄子对象的 localPosition。
-- 用原项目自动演示或录制的输入记录每一次实际转弯的时间。统一以玩家开始运动为 0 秒。若只有帧号，用“当前帧减起始帧，再除以录制帧率”。例如 60 帧每秒下第 90 帧比第 30 帧晚 1 秒。保持速度不变时也可用路程除以速度，遇到变速必须拆段累加。不要把起点 0 填入 turns。
+## 将 Unity 制作的跳舞的线作品迁移到 HTML（详细指南）
 
-### 第二步　先迁移一小段路线
+网页直接运行 JavaScript，不能把 `.unity`、`.prefab`、C#、Animator 或 Timeline 直接改后缀当成 HTML。请使用自己有权分发的工程和素材，保留原 Unity 项目，在单独复制的模板文件夹中迁移。
 
-以下是完整的 level.js 示例，可在副本中整体替换。它复用包内音乐，含两个转弯、两颗钻石、一顶皇冠、一次跳跃和金字塔。不要把示例追加到现有 world 声明后。
+> **再次提醒**：迁移过程中（无论人工还是 AI），**严禁修改任何皮肤相关文件**（`assets/skins.js`、`assets/motion.js`、`assets/skinfx.js`、`lib/skins.js`、`lib/rig.js`、`lib/skin-effects.js`、`lib/wardrobe.js`、`lib/wardrobe.css`）及皮肤/头饰编号。只编辑副本的 `level.js` 并按需添加本关资源。
+
+### 第一步　从 Unity 提取完整关卡参数
+
+在 Unity 场景中逐项记录以下信息（注意：**父物体有旋转或缩放时，必须记录世界坐标 `transform.position` 和世界尺寸 `lossyScale`，不要直接抄子对象的 `localPosition` / `localScale`**）：
+
+1. **基础参数**：
+   - `Player` 起点 `[X, Y, Z]`（`start`），初始两个朝向的 Y 轴欧拉角（`directions`，如 `[90, 0]`；Unity 中 `90°` 沿 `+X`，`0°` 沿 `+Z`）。
+   - 初始速度（`speed`）与重力向量（`gravity`，如 `[0, -9.3, 0]`）。
+   - 音乐文件、总时长（`duration`，以秒为单位）以及音频延迟（`delay`：正数延后音乐，负数延后玩家起跑）。
+   - 主路线宽度（`width`）和路面厚度（`height`，默认 `1`；玩家中心在 `Y = 0` 时，路面顶面位于 `Y = -0.5`）。
+   - 碰撞盒大小（`head`，默认 `[0.3, 1, 0.3]`）。
+2. **精确转弯时间（`turns`）**：
+   - 统一以**玩家开始运动**的时刻为 `t = 0`。
+   - 若只有录像帧号，按 `(当前帧 - 起始帧) / 录制帧率` 换算。
+   - 若速度恒定，可用 `累计路程 / 速度` 计算；有变速段必须拆段累加，不能用平均速度硬算。
+   - 不要把 `0` 填入 `turns`；所有时间必须严格递增且小于关卡结束/金字塔开门时间。
+3. **地形与空缺**：
+   - 断崖、无路区间记录到 `gaps: [[开始秒, 结束秒], ...]`。
+   - 独立桥面、活动平台、斜坡近似段记录到 `nodes`（`collider: "ground"`）。
+   - 墙体/障碍物记录到 `nodes`（`collider: "obstacle"`）或 `objects`（`type: "obstacle"`）。
+   - 死亡区（水域、边界、碰撞）记录到 `waterY`、`bounds` 或 `objects` 中的 `KillPlayer`（`reason: "Drowned" | "Hit" | "Border"`）。
+4. **收集物与检查点**：
+   - 记录每颗钻石（`gem` / `ttfGem` / `checkpointGem`）、水晶（`crystal`）、皇冠（`crown`）、爱心检查点（`heart` / `ttfCheckpoint`）的时间或世界坐标。
+   - **皇冠重点检查**：记录 `pos` / `t`、`rotationY`、`revive`、`reviveHeading`，并按前文「皇冠图标摆放与触发器规则」确认贴花朝向和 45° 拉长 `size`。
+5. **相机、光照、雾与后处理**：
+   - `CameraFollower` 初始 `pitch`、`yaw`、`roll`、`distance`、`fov`、`offset`、`near`、`far`。
+   - 平行光角度（`angle`）、颜色（`light`）、强度（`intensity`）、阴影强度（`shadowStrength`）。
+   - 环境光模式（`ambientMode`: `Color` / `Trilight` / `Skybox`）及对应色值。
+   - 雾效模式（`fogMode`: `Linear` / `Exponential` / `ExponentialSquared`）、雾色（`fog`）、起止距离（`near` / `far`）或密度（`density`）。
+   - 如有 Timeline/Animator 控制相机、灯光、雾或节点显隐/变色，整理为时间关键帧数组 `tracks`。
+6. **引导线与结尾**：
+   - 引导线颜色（`guide.color`）、虚线分段（`lengthPattern`）、是否有不画线的拐点（`haveLine: false`）、手工布点坐标（`pos` 为框中心，地面在 `y - 0.45`）。
+   - 金字塔开关（`pyramid: true`）与开门触发时间（`events` 中的 `{type: "finish", t: ...}`），并确认终点直行缓冲空间充足（模板自动留出 `70` 世界单位）。
+
+### 第二步　先跑通最小骨架（白盒验证路线）
+
+先把布景和复杂动画放一边，只用**起点 + 转弯 + 变速 + 跳跃 + 收集物 + 皇冠 + 金字塔**跑通完整路线。以下是可直接替换测试副本 `level.js` 的完整示例：
 
 ```js
 const world = {
   title: "晨光练习",
   music: "assets/SampleTrack.mp3",
-  start: [0,0,0], directions: [90,0], speed: 10,
-  gravity: [0,-9.3,0], duration: 7,
-  ground: "road", width: 4, turns: [1,2],
-  guide: {color:"#86492f"}, pyramid: true,
+  // skin: 1, hat: 1, // 可选：指定默认皮肤与头饰（编号见上表），不填则读取用户本地选择
+  start: [0, 0, 0],
+  directions: [90, 0],
+  speed: 10,
+  gravity: [0, -9.3, 0],
+  duration: 7,
+  ground: "road",
+  width: 4,
+  turns: [1, 2],
+  gaps: [],
+  guide: { color: "#86492f" },
+  pyramid: true,
   objects: [
-    {type:"gem", t:0.5},
-    {type:"crown", t:1.5},
-    {type:"gem", t:5.1}
+    { type: "gem", t: 0.5 },
+    { type: "crown", t: 1.5, rotationY: 0, size: [1, 5, 60], revive: [10, 0, 5], reviveHeading: 0 },
+    { type: "gem", t: 5.1 }
   ],
   events: [
-    {type:"jump", t:2.8, power:500},
-    {type:"finish", t:6}
+    { type: "jump", t: 2.8, power: 500 },
+    { type: "finish", t: 6 }
   ],
-  camera: {pitch:54, yaw:45, distance:25, fov:80},
-  env: {background:"#c6d8e8", fog:"#c6d8e8", near:16, far:75},
-  nodes: [], tracks: []
+  camera: { pitch: 54, yaw: 45, distance: 25, fov: 80 },
+  env: { background: "#c6d8e8", fog: "#c6d8e8", near: 16, far: 75 },
+  nodes: [],
+  tracks: []
 };
 ```
 
-打开 index.html，按 A 自动演示，预期 1 秒到 [10,0,0]，2 秒到 [10,0,10]，6 秒开始收尾，13 秒完成。按 R 重置后点击画面开始，后续点击或空格手动转向。先保证时间、路线和物件都对，再做布景。
+打开 `index.html`，按 `A` 自动演示：预期 `1s` 到 `[10, 0, 0]`，`2s` 到 `[10, 0, 10]`，`6s` 进入金字塔收尾。按 `R` 重置后手动点击测试手感。**必须先保证音乐对拍、拐点坐标、跳跃落点、皇冠复活和收集物全部准确，再开始搭布景和特效。**
 
-### 第三步　对应地形与触发器
+### 第三步　Unity 组件与 HTML 字段对照表
 
-| Unity 数据 | HTML 配置 |
-| --- | --- |
-| Transform | 坐标 [X,Y,Z]，Y 向上，90° 沿 +X，0° 沿 +Z。渲染器自动转换 Z，数据里不要再取反。 |
-| 路面与断崖 | ground 为 road 时自动铺路。gaps 例如 [[3,3.6]] 表示这段时间不铺路。自建桥面用 nodes 的 collider 为 ground。玩家中心 Y 为 0 时，地面上表面设在 -0.5。 |
-| BoxCollider | 节点示例 `{id:"wall",pos:[18,0.5,15],size:[1,2,4],rotation:[0,0,0],collider:"obstacle",color:"#ca6155"}`。用盒子分段近似复杂网格，斜面和刚体须实测。 |
-| Gem、Crown、Checkpoint | 在 objects 用 gem、crown、heart。可用 t 沿时间放置，或用 pos 写世界坐标。皇冠的 revive 和 reviveHeading 决定复活点和方向。 |
-| Speed、Jump、GravityTrigger | 在 events 写 `{type:"speed",t:2,value:14}`、`{type:"jump",t:3,power:500}`、`{type:"gravity",t:4,value:[0,-9.3,0]}`。同一拐点不要同时写 turns 和强制转向。 |
-| KillPlayer | objects 使用 `{type:"KillPlayer",reason:"Drowned",pos:[18,-3,10],size:[10,1,6]}`。Hit 为碰撞，Border 为出界。可用 waterY 配整片水面，用 bounds.min/max 限制地图范围。 |
-| EventTrigger | 空间触发放 objects，时间触发放 events。例 `{type:"EventTrigger",pos:[10,0,0],size:[3,3,3],invokeOnClick:true,actions:[{type:"SetActive",target:"wall",active:false}]}`。先定义名为 wall 的节点。 |
-| 相机和 Timeline | 将关键帧转换为 tracks，例如 `{target:"camera",keys:[[0,{pitch:54}],[3,{pitch:38},"sine"]]}`。灯光和雾可用 SetLight、SetAmbient、SetFog。自定义脚本和动画事件需要逐项映射。 |
-| Pyramid | 设置 pyramid 为 true，添加 finish 事件，给终点保留 70 个世界单位的直行空间。不要在收尾阶段安排转弯。 |
+| Unity 数据 / 组件 | HTML 配置写法 | 注意事项 |
+| --- | --- | --- |
+| `Transform` | `[X, Y, Z]`，`directions: [90, 0]` | **不要手动取反 Z 轴**，渲染器会自动转换坐标系。 |
+| 道路与断崖 | `ground: "road"`，`width`、`height`、`gaps: [[a,b]]` | 若用整块平面铺地，改为 `ground: "platform"` + `platform: [W, L]`。 |
+| 自建地面/桥面 | `nodes` 中设 `collider: "ground"` | 玩家中心 `Y = 0` 时，地面上表面应位于 `-0.5`（即厚 `1` 时中心 `Y = -1`）。 |
+| `BoxCollider` 障碍 | `nodes` 中 `collider: "obstacle"` 或 `objects` 中 `type: "obstacle"` | 复杂网格用多个盒子分段近似；旋转用 `rotation: [rx, ry, rz]`。 |
+| `Gem` / `Crystal` | `objects`: `{type:"gem", t: ...}` 或 `pos: [x,y,z]` | 支持 `lane`（横向偏移）与 `lift`（抬高），`fake: true` 不计分。 |
+| `Crown` / `Checkpoint` | `objects`: `{type:"crown", t/pos, size:[1,5,N], revive, reviveHeading}` | 默认触发盒为 `(rotationY\|\|0)-45°`；宽路/偏移路务必拉长 `size[2]`。 |
+| `Speed` | `events`: `{type:"speed", t: 2, value: 14}` | `value` 必须为正数；对 `actor` 变速时传 `target`。 |
+| `Jump` | `events`: `{type:"jump", t: 3, power: 500}` | `power` 按原版除以 100 施加初速度 `v[1]`；转向可加 `turn: true`。 |
+| `GravityTrigger` | `events`: `{type:"gravity", t: 4, value: [0, -9.3, 0]}` | 必须为三维数组。 |
+| `ChangeDirection` | `events`/`objects`: `{type:"direction", value:[90, 0]}` 或 `type:"turn"` | 同一时间不要同时写 `turns` 和强制转向机关。 |
+| `Teleport` | `events`/`objects`: `{type:"teleport", t, to:[x,y,z], heading}` | 会清空速度并截断尾巴。 |
+| `KillPlayer` | `objects`: `{type:"kill", reason:"Drowned"\|"Hit"\|"Border", pos, size}` | 也可用全局 `waterY`（水面高度）和 `bounds: {min, max}`。 |
+| `EventTrigger` | `objects`（空间）或 `events`（时间），配 `actions: [...]` | 可设 `invokeOnClick: true`、`invokeOnAwake: true`、`onFinished: [...]`。 |
+| `SetActive` | `{type:"active", target:"节点id", value: false}` | 需先在 `nodes` 中定义同 `id` 节点。 |
+| `SetMaterialColor` | `{type:"material", target:"节点id", value:"#rrggbb", duration:1}` | 支持渐变 `ease`: `linear` / `sine` / `in` / `out` / `step`。 |
+| `CameraTrigger` | `{type:"camera", value:{pitch,yaw,roll,distance,fov,offset,follow}, duration:2}` | `follow: false` 会锁定触发时锚点。 |
+| `CameraShakeTrigger` | `{type:"shake", power: 0.4, duration: 0.35}` | 结束后自动归零。 |
+| `SetLight` / `SetAmbient` | `{type:"light", value:{light,intensity,angle}, duration}` / `ambient` | `ambient` 渐变模式传 `{mode:"Trilight", sky, equator, ground}`。 |
+| `SetFog` | `{type:"fog", value:{mode,near,far,density,color,enabled}, duration}` | `mode` 支持 `Linear` / `Exponential` / `ExponentialSquared`；`syncBackground: false` 可独立调雾色。 |
+| `SetSkybox` | `env.skybox` 或 `{type:"skybox", value: ...}` | 支持全景图路径、6 张图数组（`+X,-X,+Y,-Y,+Z,-Z`）或渐变对象 `{top,horizon,bottom}`。 |
+| `CameraColorFromSprite` | `env.spriteBackground` 或 `{type:"spriteBackground", src:"..."}` | 自动从图片主色取背景色；同源/本地服务下才可读取像素。 |
+| `Timeline` / 关键帧 | `tracks: [{target:"camera"\|"env"\|"post"\|节点id, keys:[[t,{...},"sine"]]}]` | `keys` 时间必须严格递增。 |
+| `Henshin`（变身） | `{type:"henshin", target:"节点id", body:false, tail:true, offset:[0,0,0]}` | 只是视觉形态切换，不影响碰撞逻辑。 |
+| `Pyramid` | `pyramid: true` + `events: [{type:"finish", t: ...}]` | 终点后至少预留 `70` 世界单位直行空间，不要安排转弯。 |
 
-### 第四步　迁移音画资源
+### 第四步　迁移音画资源与运行调试
 
-1. 把用于发布的音乐和音效导出为浏览器能播放的 MP3 或 WAV，放进 assets。music 用相对路径。delay 单位秒，正数延后音乐，负数延后玩家运动。若越到后面偏差越大，检查速度和时间换算，避免只调 delay。
-2. 把关卡图片导出为 PNG 或 JPEG。图片节点使用 `{id:"art",shape:"image",src:"assets/art.png",pos:[8,3,5],size:[4,3,1]}`。原版模型和贴图由 assets/prefabs.js 提供。自定义 FBX、Shader 或粒子系统需要另做网页资源适配，不能把文件路径直接填进 shape。
-3. 天空盒可用 env.skybox 填全景图路径、六张图路径数组或渐变对象。六面顺序为 +X、-X、+Y、-Y、+Z、-Z。用 camera.backgroundColor 指定纯色。SetFog 的 value 支持 mode、near、far、density、color，模式有 Linear、Exponential、ExponentialSquared。需要单独调雾色时设置 syncBackground 为 false。
-4. 新增图片若受浏览器本地文件限制，可在副本目录运行 `py -m http.server 8080 --bind 127.0.0.1`，用浏览器打开 `http://127.0.0.1:8080/`。发布时上传整个文件夹，检查大小写、相对路径和许可文件。
+1. **音频**：导出为浏览器兼容性好的 `MP3` 或 `WAV`，放进 `assets/`，在 `level.js` 中使用相对路径。若越往后越跑偏，先检查 `speed` 与 `turns` 的时间换算，**不要**只靠调整 `delay` 硬凑。
+2. **图片与贴图**：导出为 `PNG` 或 `JPEG`，图片节点用 `{id:"art", shape:"image", src:"assets/art.png", pos:[8,3,5], size:[4,3,1]}`。自定义 FBX、Shader、复杂粒子系统需要单独转换为网页资源，不能把 Unity 文件路径直接填进 `shape`。
+3. **封面图标**：可将本关截图放到 `assets/` 并设置 `cover: "assets/cover.png"`；省略时自动截取开局画面中心。
+4. **本地调试服务器**：部分浏览器会拦截 `file://` 协议下的图片取色或资源加载，建议在工程目录运行：
+   ```bash
+   py -m http.server 8080 --bind 127.0.0.1
+   ```
+   然后用浏览器访问 `http://127.0.0.1:8080/`。
+5. **发布检查**：移除 `testScene: true`，保留 `index.html`、`level.js`、`main.js`、`controls.js`、`lib/`、`assets/` 和 `README.md`，严格核对文件名大小写与相对路径。
 
-### 第五步　验收
+### 第五步　常见坑排查清单
 
-- 对照 Unity 录像分别核对开头、中段、最后一个拐点的时间和位置；自动演示、手动游玩、故意漏点各跑一次。
-- 检查不同速度下框能否独立点亮、线段是否整段按时消失、空中是否留白，以及开门后连续点击是否仍保持直行。
-- 分别检查碰撞碎块、跌落出界、落水、钻石碎片落点、皇冠复活、结算数量和重玩。检查页面标题和图标是否属于本关。
-- 新作品交付时只保留一个入口、关卡数据、运行脚本、所需素材、许可证和 README。不要把全部资源塞进单个 HTML。
+- **开局越跑越偏**：检查是否有漏掉的变速事件、`turns` 时间是否把 `delay` 算重复、以及是否把 `localPosition` 当成了世界坐标。
+- **皇冠漏触或复活后立即死亡**：检查皇冠 `size[2]`（45° 拉长长度）是否太短、`rotationY` 是否错误、以及 `revive` 的 `Y` 值和路面顶面是否匹配。
+- **跳跃后引导线没断开**：检查跳跃时间与重力参数是否匹配，`gaps` 或 `bridge` 节点是否正确设置了 `collider: "ground"`。
+- **刚体/碰撞与 Unity 略有差异**：网页版物理使用 Cannon.js，斜面、边界擦边或高速弹跳建议实测微调节点尺寸（不要改引擎代码）。
+- **页面报错 `Cannot read image pixels` / 跨域错误**：不要直接双击打开 `index.html`，改用本地 HTTP 服务器打开。
+- **换了皮肤或改了颜色后外观不对**：不要修改 `lib/skins.js` 等皮肤文件，检查 `world.env.line`、雾效和灯光参数。
 
+### 第六步　最终验收
 
-
-### 皮肤视觉微调
-
-- **换装卡片动态预览**：扩大所有皮肤预览视野并同步放大阴影相机范围；普通（0）、耳机（1）、宙斯（3）尾巴与尾端帽统一为 `emissiveIntensity: 0`、`roughness: .7`，主光方向对齐局内光照以保持清晰的三面立体明暗与阴影；相机改为帧率无关的指数平滑跟随，消除转弯抖动。
-- **毛笔（10）**：转向跟随及摆动速度为原来的 70%；墨迹改为有限长度 **`8.0` 参考秒**（`maxInk = 960`），始终将整张 `trail_paint.png` 贴图拉伸铺满当前分段轨迹；相邻段共享顶点法线，避免淡出时出现重叠横纹；悬空期间停止向旧轨迹写入并让旧轨迹自然整体淡出，落地后新建独立轨迹从落点重新起笔，空中无连线。
-- **粒子生成速度**：`rateOverTime` 与 `rateOverDistance` 发射速率调整为原速的 **63%**（在先前减慢 30% 后再减慢 10%）。
-- **蛇（15）**：跟随间距保持 `0.62`（`0.5` 方块间留出 `0.12` 清晰间隔），跟随系数调整为 **`90`**（在 `100` 基础上再减慢 10%），并支持按距离预算连续推进路径点。
-- 以上调整均仅影响视觉表现，不改变玩家移动、输入、拾取或碰撞规则。
+- 对照 Unity 录像核对开头、中段、每次变速、每次跳跃和最后一个拐点的时间与位置。
+- 分别跑通：**自动演示**、**手动游玩**、**故意早按/晚按/漏点**各一次，确认不吸附、不纠偏。
+- 检查碰撞碎块、跌落出界、落水、钻石碎片落点、皇冠贴花位置、皇冠 45° 触发与复活、金字塔锁方向及结算数量。
+- 检查皮肤与头饰切换正常，确认未改动任何皮肤文件。
+- 检查页面标题、封面图标、`README.md` 和所有相对路径。
