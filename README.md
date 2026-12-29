@@ -115,24 +115,66 @@
 5. 金字塔从开门开始锁定转向，禁止玩家点击、自动谱面和普通转向机关再改变方向。允许结尾脚本指定一次最终朝向。模板的 `finish` 时间是金字塔收尾的起点。本场 7.5 秒进入收尾，12.5 秒完成。
 6. 页面标题跟随 `level.js` 的 `title`。页面图标默认从当前关卡画面中心截取。也可以将本关截图放在 `assets/`，用 `cover: "assets/关卡截图.png"` 指定。不得拿其他关卡的图代替。入口文件保留 `index.html` 方便部署。
 
-### 引导线配置
+### 引导线与引导框的使用
 
-用 `guide: true` 自动读取起点和 `turns`。手工布点时可使用下面的配置，替换示例关卡的 `guide` 字段。时间以秒为单位。坐标是框中心，不是玩家中心。
+引导线系统支持三种开启方式：
+- `guide: false`（默认）：完全关闭。
+- `guide: true`：自动读取起点与 `turns` 生成引导框和虚线（起点框默认 `canBeTriggered: false`，框中心高度为 `y - 0.45`）。
+- `guide: { ... }`：使用自定义参数或手工布点数组 `points`。
+
+运行途中也可以通过事件动态开关引导线显示（兼容 Unity 名称 `GuidanceEnabled`）：
+
+```js
+events: [
+  { type: "guide", t: 10, value: false }, // 10 秒起隐藏引导线
+  { type: "guide", t: 18, value: true }   // 18 秒起恢复显示
+]
+```
+
+#### 全局配置参数
+
+| 参数 | 默认值 | 说明 |
+| --- | --- | --- |
+| `color` | `"#86492f"` | 引导框与引导虚线共用的颜色。 |
+| `createLines` | `true` | 设为 `false` 时只显示引导框，不生成连接虚线。 |
+| `lineGap` | `0.2` | 虚线起止端与引导框边缘（半宽 `0.75`）之间的留白，总边距为 `0.75 + lineGap`。 |
+| `lengthPattern` | `[0.5, 0.2, 2, 0.2]` | 虚线分段循环数组，必须为**成对正数**且每项 `≥ 0.01`，依次表示「实段, 间隔, ...」。 |
+| `initialTime` | `5` | 开局时立即预显示的时间范围（`t ≤ initialTime`）。 |
+| `advanceTime` | `2.5` | 后续引导框提前出现的时间（`t ≥ point.t - advanceTime`）。 |
+| `linePartTimeOffset` | `-0.1` | 每小段虚线相对于自身中点到达时间的隐藏偏移（默认提前 `0.1` 秒整段隐藏）。 |
+| `triggerDistance` | `1` | 玩家中心与框中心的三维触发距离上限（可在单个点上覆盖）。 |
+| `triggerTimeOffset` | `0.25` | 点击时刻与框目标时间 `t` 的允许误差上限（可在单个点上覆盖）。 |
+| `points` | 自动采样 | 手工引导框数组，省略时自动从 `[0, ...turns]` 生成。 |
+
+#### 手工布点（`points`）写法
+
+坐标 `pos` 是引导框**中心**（不是玩家中心），框尺寸固定为 `1.5×1.5`；玩家中心在 `Y = 0`、路面顶面在 `-0.5` 时，通常将框抬高 `0.05` 放在 `Y = -0.45`：
 
 ```js
 guide: {
-  color: "#86492f", lineGap: 0.2, lengthPattern: [0.5,0.2,2,0.2],
-  initialTime: 5, advanceTime: 2.5, linePartTimeOffset: -0.1,
-  triggerDistance: 1, triggerTimeOffset: 0.25,
+  color: "#86492f",
+  createLines: true,
+  lineGap: 0.2,
+  lengthPattern: [0.5, 0.2, 2, 0.2],
+  initialTime: 5,
+  advanceTime: 2.5,
+  linePartTimeOffset: -0.1,
+  triggerDistance: 1,
+  triggerTimeOffset: 0.25,
   points: [
-    {t: 0, pos: [0,-0.45,0], canBeTriggered: false},
-    {t: 1, pos: [10,-0.45,0], haveLine: false},
-    {t: 2, pos: [10,-0.45,10]}
+    { t: 0, pos: [0, -0.45, 0], canBeTriggered: false },
+    { t: 1, pos: [10, -0.45, 0], haveLine: false },
+    { t: 2, pos: [10, -0.45, 10], triggerDistance: 1.2, triggerTimeOffset: 0.3 }
   ]
 }
 ```
 
-`haveLine: false` 只取消从当前框到下一框的线。未填 `t` 时按路线投影估算，自交、折返或重复经过同一位置时请显式填写递增时间。框的位置和时间不参与玩家移动计算。
+- `haveLine: false`：只取消从**当前框到下一框**的虚线，不影响前后其他路段。
+- `canBeTriggered: false`：该框仅作静态提示，点击时不触发黄色扩散贴图（如起点框或纯路线提示点）。
+- `t`（可选）：未填时按路线顺序投影估算；遇**自交、折返或重复经过同一位置**时请务必显式填写递增的 `t`。
+- `triggerDistance` / `triggerTimeOffset`（可选）：单独覆盖当前框的判定距离与时间窗。
+- 引导框触发后仅切换黄色贴图（约 `0.56` 秒放大淡出），**不会**影响虚线各小段的独立隐藏时间，也**绝不**吸附或修正玩家位置。
+- 金字塔开门后（`t ≥ endAt`），模板会自动过滤并停止显示后续引导点。
 
 ## 如何更新模板
 
