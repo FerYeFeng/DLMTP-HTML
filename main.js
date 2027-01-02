@@ -2,12 +2,14 @@ const options = new URLSearchParams(location.search);
 const stage = document.getElementById('stage');
 function loadWorld(level, custom=hooks) {
   const config = {...level,...custom};
+  config.guideVisible = DLMTP_START_SETTINGS.guidanceVisible(config.title, config.guideVisible);
   document.querySelector('#test').hidden=!level.testScene;
   DLMTP.compile(config);
   window.game?.destroy();
   document.title = level.title || 'DLMTP';
   window.game = DLMTP.run(stage, config, options);
   const current=window.game;
+  DLMTP_START_SETTINGS.attach(current);
   return current.ready.then(()=>{
    if(current!==window.game)return current;
    const icon=document.querySelector('#levelIcon');
